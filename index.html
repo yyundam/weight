@@ -139,7 +139,7 @@ h2{font-size:14px;color:var(--sub);font-weight:600;margin:0 0 10px}
 .tabs{display:flex;gap:6px;margin-bottom:10px}
 .tabs button{flex:1;padding:8px 0;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--sub);font-size:13px}
 .tabs button.on{background:#1d2935;color:var(--text);border-color:var(--accent)}
-canvas{width:100%;height:230px;display:block}
+canvas{width:100%;height:250px;display:block}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:8px}
 .lg{background:none;border:1px solid #3a4a5a;border-radius:999px;color:var(--text);font-size:12px;padding:3px 10px;opacity:.45}
 .lg.on{opacity:1}
@@ -207,15 +207,11 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;font-weight:600}
   text-shadow:0 4px 16px rgba(79,179,169,.7);font-variant-numeric:tabular-nums}
 
 /* 축하 */
-#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
-.okm{font-size:17px;font-weight:700;margin:10px auto 0;line-height:1.4;max-width:240px;text-align:center}
-.okc.emo{background:none;font-size:64px;line-height:84px;animation:pop .5s}
-#ok.rec .okbox{border:2px solid #f5c542;background:linear-gradient(160deg,#2b2a1c,#17212c);box-shadow:0 0 40px rgba(245,197,66,.45);animation:glow 1.2s ease-in-out infinite alternate}
-#ok.rec .okt{color:#f5c542;font-weight:800}
-.rt{white-space:nowrap;font-size:26px;font-weight:900;color:#f5c542;letter-spacing:1px;text-shadow:0 0 18px rgba(245,197,66,.6)}
+.okm{font-size:15px;font-weight:700;margin:10px auto 0;color:var(--accent);text-align:center}
+#ok.rec .okbox{border:1.5px solid var(--accent)}
 @keyframes glow{from{box-shadow:0 0 22px rgba(245,197,66,.3)}to{box-shadow:0 0 54px rgba(245,197,66,.75)}}
-#ok.drop .okbox{border-color:var(--down)}
 
+.brem{display:flex;gap:10px;margin:14px 0 2px}.brem>div{flex:1;background:var(--bg);border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;align-items:baseline;font-size:13px}.brem span{color:var(--sub)}.brem b{font-size:16px}.brem.ok div{justify-content:center}
 .lhint{font-size:12px;color:var(--sub);margin:-4px 0 8px}
 tr.sub td{font-size:13px;color:var(--sub);padding:5px 4px;border-bottom:1px dashed var(--line)}
 tr.sub td:first-child{padding-left:16px}
@@ -270,6 +266,23 @@ tr.sub td span{color:var(--text);font-weight:600}
 </div>
 
 <div class="card">
+  <div class="tabs" id="tabs">
+    <button data-r="30">1개월</button>
+    <button data-r="90">3개월</button>
+    <button data-r="365">1년</button>
+    <button data-r="0">전체</button>
+  </div>
+  <canvas id="c"></canvas>
+  <div class="legend">
+    <span><i style="background:#8a9bab"></i>일일 체중</span>
+    <button class="lg on" data-ma="7" type="button"><i style="background:var(--accent)"></i>7일 평균</button>
+    <button class="lg on" data-ma="30" type="button"><i style="background:#a78bfa"></i>30일 평균</button>
+    <span><i class="dot"></i> 오늘</span>
+    <span id="lgGoal" style="display:none"><i style="background:var(--accent2)"></i>목표</span>
+  </div>
+</div>
+
+<div class="card">
   <h2>추세</h2>
   <div id="trend"></div>
 </div>
@@ -290,25 +303,8 @@ tr.sub td span{color:var(--text);font-weight:600}
 </div>
 
 <div class="card">
-  <div class="tabs" id="tabs">
-    <button data-r="30" class="on">1개월</button>
-    <button data-r="90">3개월</button>
-    <button data-r="365">1년</button>
-    <button data-r="0">전체</button>
-  </div>
-  <canvas id="c"></canvas>
-  <div class="legend">
-    <span><i style="background:#8a9bab"></i>일일 체중</span>
-    <button class="lg on" data-ma="7" type="button"><i style="background:var(--accent)"></i>7일 평균</button>
-    <button class="lg on" data-ma="30" type="button"><i style="background:#a78bfa"></i>30일 평균</button>
-    <span><i class="dot"></i> 오늘</span>
-    <span id="lgGoal" style="display:none"><i style="background:var(--accent2)"></i>목표</span>
-  </div>
-</div>
-
-<div class="card">
   <h2>기록</h2>
-  <div class="lhint">체중 숫자를 누르면 수정 · ✕는 삭제</div>
+  <div class="lhint">증감은 전날 최저 체중 대비 · 숫자를 누르면 수정 · ✕는 삭제</div>
   <table id="list"></table>
   <button class="more" id="more" style="display:none">더 보기</button>
 </div>
@@ -320,7 +316,6 @@ tr.sub td span{color:var(--text);font-weight:600}
       <div class="row"><label>키 (cm)</label><input id="h" type="number" inputmode="decimal" step="0.1"></div>
       <div class="row"><label>목표 체중 (kg)</label><input id="g" type="number" inputmode="decimal" step="0.1"></div>
       <div class="row"><label>시작 체중 (kg) · 비우면 첫 기록</label><input id="s" type="number" inputmode="decimal" step="0.1"></div>
-      <label class="row" style="margin-top:4px"><span style="flex:1;font-size:14px;color:var(--sub)">효과음 (신기록 팡파르)</span><input id="snd" type="checkbox" style="width:22px;height:22px"></label>
       <div class="btns">
         <button id="exp">백업 파일 저장</button>
         <label>백업 불러오기<input id="imp" type="file" accept=".json,.csv,application/json,text/csv" hidden></label>
@@ -333,7 +328,6 @@ tr.sub td span{color:var(--text);font-weight:600}
   </details>
 </div>
 
-<canvas id="cf"></canvas>
 <div id="ok" aria-live="polite">
   <div class="okbox">
     <div class="okc" id="okc"><svg viewBox="0 0 50 50"><path d="M12 26 L22 36 L39 15"/></svg></div>
@@ -347,7 +341,7 @@ tr.sub td span{color:var(--text);font-weight:600}
 <script>
 const KEY='weightlog.v1', SKEY='weightlog.settings.v1', EKEY='weightlog.entries.v1';
 const $=id=>document.getElementById(id);
-let data=load(), entries=loadE(), settings=loadS(), range=30, listN=14, lastToday='';
+let data=load(), entries=loadE(), settings=loadS(), range=[30,90,365,0].includes(loadS().range)?loadS().range:30, listN=14, lastToday='';
 
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
 function loadE(){try{return JSON.parse(localStorage.getItem(EKEY))||{}}catch(e){return {}}}
@@ -568,8 +562,14 @@ function renderBmi(){
   const h=settings.h/100, w=rows[rows.length-1].w, bmi=w/(h*h);
   const z=ZONES.find(z=>bmi<z.b)||ZONES[3];
   const seg=ZONES.slice().reverse().map(z=>`<i style="flex:${z.w};background:${z.c}">${z.n}</i>`).join('');
+  const need=b=>Math.ceil((w-b*h*h)*10-1e-9)/10;   // b 미만이 되려면 줄여야 할 kg (0.1 올림)
+  const items=[];
+  if(bmi>=25)items.push(['과체중까지',need(25),'#e0a95b']);
+  if(bmi>=23)items.push(['정상까지',need(23),'#4fb3a9']);
+  const rem=items.length?`<div class="brem">${items.map(([n,k,c])=>`<div><span>${n}</span><b style="color:${c}">−${k.toFixed(1)} kg</b></div>`).join('')}</div>`:`<div class="brem ok"><div><span>정상 범위예요</span></div></div>`;
   box.innerHTML=`<div class="bh"><div class="bl"><b>${bmi.toFixed(1)}</b><span class="zn" style="color:${z.c}">${z.n}</span></div><span class="std">대한비만학회 기준</span></div>
     <div class="bmiwrap"><div class="mk" style="left:${100-bmiPos(bmi)}%"></div><div class="bmibar">${seg}</div></div>
+    ${rem}
     <div class="bticks"><span style="left:30%">25</span><span style="left:52%">23</span><span style="left:80%">18.5</span></div>`;
 }
 
@@ -647,10 +647,10 @@ function renderList(){
   if(!rows.length){$('list').innerHTML='<tr><td class="empty">아직 기록이 없어요</td></tr>';$('more').style.display='none';return}
   const W=['일','월','화','수','목','금','토'];
   $('list').innerHTML=rows.slice(0,listN).map((r,i)=>{
-    const p=rows[i+1],dd=p?r.w-p.w:null,dt=parse(r.d),ex=entries[r.d],multi=ex&&ex.length>1;
+    const p=rows[i+1],pm=p?Math.min(p.w,...(entries[p.d]||[]).map(x=>x.w)):null,dd=p?r.w-pm:null,dt=parse(r.d),ex=entries[r.d],multi=ex&&ex.length>1;
     let h=`<tr><td>${dt.getMonth()+1}/${dt.getDate()} (${W[dt.getDay()]})</td><td><b data-ed="${r.d}|L">${fw(r.w)}</b></td>
       <td class="${cls(dd)}">${dd==null?'':sgnD(dd)}</td><td class="del"><button data-del="${r.d}" aria-label="삭제">✕</button></td></tr>`;
-    if(multi)h+=ex.map((x,j)=>{const de=j>0?x.w-ex[j-1].w:null;
+    if(multi)h+=ex.map((x,j)=>{const de=pm!=null?x.w-pm:null;
       return `<tr class="sub"><td>↳ ${fmtT(x.ts)}</td><td><span data-ed="${r.d}|${j}">${fw(x.w)}</span></td>
         <td class="${de==null?'':cls(de)}">${de==null?'':sgnD(de)}</td><td class="del"><button data-delent="${r.d}|${j}" aria-label="이 기록 삭제">✕</button></td></tr>`}).join('');
     return h;
@@ -661,62 +661,21 @@ function renderList(){
 function renderAll(){updateEntry();renderStrip();renderTrend();renderGoal();renderMarathon();renderBmi();renderChart();renderList()}
 
 /* ---------- 저장 피드백 ---------- */
-const MSG={
-  rec:['신기록입니다! 역대 최저 체중이에요 🏆','새 역사를 썼어요! 대단해요!!','와… 이 숫자는 처음 보는 숫자예요!','마라톤 완주에 한 발 더! 신기록!'],
-  big:['와우!! 이렇게나 떨어졌어요? 🔥','대박! 확 내려갔어요!','어제의 노력이 숫자로 나왔어요 👏','쑥 내려갔네요! 멋져요!'],
-  mid:['오, 내려갔어요! 👍','좋아요, 잘 가고 있어요!','한 걸음 더 가벼워졌어요 🏃','꾸준함이 빛을 발해요!'],
-  small:['조금씩, 확실히 내려가는 중!','살짝 내려갔어요, 좋은 흐름!','작은 하락도 하락이에요 😉','0.1도 쌓이면 큽니다!'],
-  same:['어제와 같아요. 유지도 실력이에요!','변화 없음! 안정적이에요.','꾸준히 기록하는 게 제일 중요해요!'],
-  up:['하루 이틀 오르내리는 건 자연스러워요.','추세가 중요해요. 기록한 게 이미 잘한 거예요!','수분·염분 때문에 오르내려요. 괜찮아요!'],
-};
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-let AC=null;
-function getAC(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
-function fanfare(){
-  if(!settings.snd)return;const c=getAC();if(!c)return;
-  const seq=[[523,0,.13],[523,.14,.13],[523,.28,.13],[659,.42,.2],[523,.66,.12],[659,.8,.12],[784,.94,.7]];
-  seq.forEach(([f,t,dur])=>{
-    const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=f;
-    const t0=c.currentTime+t;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.12,t0+.02);
-    g.gain.exponentialRampToValueAtTime(.001,t0+dur);o.connect(g);g.connect(c.destination);o.start(t0);o.stop(t0+dur+.05);
-  });
-}
-let cfRaf=0;
-function confetti(n,ms){
-  const cv=$('cf'),dpr=window.devicePixelRatio||1,W=innerWidth,H=innerHeight;
-  cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
-  const cols=['#f5c542','#4fb3a9','#e07a6b','#5b9bd5','#a78bfa','#fff','#5fb98a'];
-  const P=Array.from({length:n},()=>({x:W/2+(Math.random()-.5)*60,y:H*.42,vx:(Math.random()-.5)*14,vy:-Math.random()*13-4,
-    s:5+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.5,c:cols[Math.floor(Math.random()*cols.length)]}));
-  const t0=performance.now();cancelAnimationFrame(cfRaf);
-  (function f(t){
-    const k=t-t0;x.clearRect(0,0,W,H);
-    P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.vx*=.992;p.r+=p.vr;
-      x.save();x.globalAlpha=Math.max(0,1-k/ms);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});
-    if(k<ms)cfRaf=requestAnimationFrame(f);else x.clearRect(0,0,W,H);
-  })(t0);
-}
 function celebrate(w,prev,d,others){
   const ok=$('ok'),okc=$('okc');
   const isRec=others.length>=3&&w<Math.min(...others)-0.0001;
   const diff=prev!=null?r2(w-prev):null;
-  let kind=isRec?'rec':diff==null?'':diff<=-0.8?'big':diff<=-0.3?'mid':diff<-0.001?'small':diff>0.001?'up':'same';
-  $('okt').textContent=isRec?'🎊 NEW RECORD 🎊':`${titleFor(d)} 체중 저장 완료`;
+  $('okt').textContent=`${titleFor(d)} 체중 저장 완료`;$('okt').className='okt';
   $('okw').textContent=fw(w)+' kg';
   const el=$('okd');
   el.textContent=diff==null?'첫 기록이에요':`이전 기록보다 ${sgnD(diff)} kg`;
   el.className='okd '+(diff==null?'':cls(diff));
-  $('okm').textContent=kind?pick(MSG[kind]):'';
-  ok.className='';okc.className='okc';
-  if(isRec){ok.classList.add('rec');okc.className='okc emo';okc.textContent='🏆';$('okt').className='okt rt';}
-  else if(kind==='big'||kind==='mid'||kind==='small'){ok.classList.add('drop');
-    okc.className='okc emo';okc.textContent=kind==='big'?'🔥':kind==='mid'?'👏':'👍';$('okt').className='okt';}
-  else{okc.className='okc';okc.innerHTML='<svg viewBox="0 0 50 50"><path d="M12 26 L22 36 L39 15"/></svg>';$('okt').className='okt'}
+  $('okm').textContent=isRec?'최저 체중 기록 갱신':'';
+  ok.className=isRec?'rec':'';okc.className='okc';
+  okc.innerHTML='<svg viewBox="0 0 50 50"><path d="M12 26 L22 36 L39 15"/></svg>';
   ok.classList.add('show');
-  try{if(navigator.vibrate)navigator.vibrate(isRec?[60,50,60,50,60,50,260]:kind==='big'?[50,50,120]:[40,60,90])}catch(e){}
-  if(isRec){confetti(190,3600);fanfare()}
-  else if(kind==='big')confetti(70,2400);
-  clearTimeout(celebrate.t);celebrate.t=setTimeout(()=>ok.classList.remove('show'),isRec?5200:kind==='big'?3600:2800);
+  try{if(navigator.vibrate)navigator.vibrate(isRec?[40,60,90]:40)}catch(e){}
+  clearTimeout(celebrate.t);celebrate.t=setTimeout(()=>ok.classList.remove('show'),isRec?3600:2800);
 }
 function flash(t){$('msg').textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>$('msg').textContent='',2500)}
 
@@ -748,7 +707,6 @@ function doSave(mode){
   const r0=$('w').getBoundingClientRect();
   const sv=applySave(v,d,mode), prev=sv.prev;persist();
   try{if(navigator.vibrate)navigator.vibrate(40)}catch(e){}
-  if(settings.snd)getAC();
   $('w').value=fw(data[d]);
   saveBusy=true;const sb=$('save');sb.textContent='✓ 저장 완료';sb.classList.remove('quiet');sb.classList.add('done');
   setTimeout(()=>{saveBusy=false;sb.classList.remove('done');updateEntry()},3400);
@@ -783,8 +741,9 @@ function flyToToday(r0,val,done){
 }
 $('w').addEventListener('keydown',e=>{if(e.key==='Enter')$('save').click()});
 $('ok').onclick=()=>$('ok').classList.remove('show');
+document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',+x.dataset.r===range));
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));range=+b.dataset.r;renderChart()};
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));range=+b.dataset.r;settings.range=range;persistS();renderChart()};
 $('list').onclick=e=>{
   const ds=e.target.dataset||{};
   if(ds.del){const d=ds.del,n=(entries[d]||[]).length;
@@ -804,7 +763,6 @@ $('more').onclick=()=>{listN+=30;renderList()};
 
 function syncSettingsInputs(){$('h').value=settings.h||'';$('g').value=settings.g||'';$('s').value=settings.s||''}
 syncSettingsInputs();
-$('snd').checked=!!settings.snd;$('snd').onchange=()=>{settings.snd=$('snd').checked;persistS();if(settings.snd){getAC();fanfare()}};
 ['h','g','s'].forEach(k=>$(k).onchange=()=>{settings[k]=parseFloat($(k).value)||null;persistS();renderAll()});
 document.addEventListener('click',e=>{
   const k=e.target.dataset&&e.target.dataset.hint;if(!k)return;
